@@ -1,0 +1,2 @@
+import { z } from 'zod';
+export const contactSchema=z.object({ name:z.string().trim().min(2).max(100), business_name:z.string().trim().min(2).max(150),email:z.string().trim().email().max(254),whatsapp:z.string().trim().max(30).regex(/^[+\d\s()-]*$/),service:z.enum(['Digital Presence','Automation','Digital Management','Custom Solutions']),message:z.string().trim().min(10).max(5000), language:z.enum(['pt-BR','en']),consent:z.literal(true),trap:z.string().max(200)});

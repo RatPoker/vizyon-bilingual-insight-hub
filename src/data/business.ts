@@ -1,0 +1,10 @@
+// Replace these empty values with VIZYON's official contact details before launch.
+export const WHATSAPP_NUMBER = '';
+export const CONTACT_EMAIL = '';
+export const SITE_URL = '';
+export const plans = [
+ { name: ['Essencial', 'Essential'], setup: 697, monthly: 149, features: [['Landing page profissional','Design responsivo','Integração com WhatsApp','Formulários de contato','Configuração básica de SEO','Hospedagem e manutenção conforme plano'],['Professional landing page','Responsive design','WhatsApp integration','Contact forms','Basic SEO setup','Hosting and maintenance per agreement']] },
+ { name: ['Profissional', 'Professional'], setup: 1297, monthly: 249, features: [['Website institucional','Estrutura de múltiplas páginas','Design personalizado','Integrações comerciais','Configuração de SEO','Hospedagem e manutenção','Suporte e pequenas alterações conforme escopo'],['Business website','Multi-page structure','Custom design','Business integrations','SEO setup','Hosting and maintenance','Support and minor changes within scope']] },
+ { name: ['Completo', 'Complete'], setup: 2000, monthly: 399, features: [['Website personalizado','Recursos e integrações adicionais','Possibilidades de automação','Estrutura preparada para expansão','Hospedagem e manutenção','Suporte próximo','Melhorias contínuas conforme plano'],['Custom website','Additional features and integrations','Automation possibilities','A foundation for expansion','Hosting and maintenance','Dedicated support','Ongoing improvements per agreement']] },
+];
+export function whatsappUrl(message: string, number = WHATSAPP_NUMBER) { return /^\d{10,15}$/.test(number) ? `https://wa.me/${number}?text=${encodeURIComponent(message)}` : null; }

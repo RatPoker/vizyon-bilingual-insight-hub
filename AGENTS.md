@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## VIZYON architecture
+- Use TanStack Start leaf routes for localized pages, with shared website sections in src/components/vizyon; this preserves SSR and a single presentation system.
+- Keep bilingual copy in src/data/copy.ts and business prices/contact details in src/data/business.ts so business updates are centralized.
+- Contact enquiries are validated in src/lib/contact-schema.ts and stored through a public server function with a privileged server-only client; no visitor can read submissions.
+- Diagnostic recommendations are pure client-safe logic in src/lib/diagnostic.ts, tested independently of presentation.
