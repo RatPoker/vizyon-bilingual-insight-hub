@@ -1,8 +1,10 @@
-# VIZYON website
-- [x] Build bilingual editorial website and original artwork.
-- [x] Add diagnostic quiz and centralized pricing/contact configuration.
-- [x] Store contact enquiries and notify project owner.
-- [x] Verify desktop/mobile, languages, quiz, form, and tests.
-- [x] Configure official WhatsApp +5548992236101 and email vizyonsc@gmail.com.
-- [ ] Launch-ready legal/privacy details (waiting on owner).
-- [ ] Sitemap absolute URLs (waiting on public website address).
+# VIZYON V1.1
+- [ ] Harden server validation, duplicate prevention and automated-submission protection.
+- [ ] Audit contact table access and failure handling.
+- [ ] Improve six-question scoring, explanations, urgency and WhatsApp review.
+- [ ] Clarify existing plan scope without changing prices or design.
+- [ ] Centralize privacy details, disclose verified services and mark missing legal data.
+- [ ] Fix absolute localized metadata, sitemap and robots using published site address.
+- [ ] Verify accessibility, mobile, performance, tests and production compilation.
+- [ ] Shared rate limiting: 5 attempts per origin in 15 minutes (approved; implement atomic counters).
+- [ ] Legal identity, retention and legal bases (waiting on owner).
