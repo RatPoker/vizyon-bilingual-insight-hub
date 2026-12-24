@@ -1,6 +1,6 @@
-// Replace these empty values with VIZYON's official contact details before launch.
-export const WHATSAPP_NUMBER = '';
-export const CONTACT_EMAIL = '';
+// Official VIZYON contact details. SITE_URL waits for the public website address.
+export const WHATSAPP_NUMBER = '5548992236101';
+export const CONTACT_EMAIL = 'vizyonsc@gmail.com';
 export const SITE_URL = '';
 export const plans = [
  { name: ['Essencial', 'Essential'], setup: 697, monthly: 149, features: [['Landing page profissional','Design responsivo','Integração com WhatsApp','Formulários de contato','Configuração básica de SEO','Hospedagem e manutenção conforme plano'],['Professional landing page','Responsive design','WhatsApp integration','Contact forms','Basic SEO setup','Hosting and maintenance per agreement']] },
