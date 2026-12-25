@@ -14,16 +14,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      contact_rate_limits: {
+        Row: {
+          attempts: number
+          origin_hash: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          origin_hash: string
+          window_start?: string
+        }
+        Update: {
+          attempts?: number
+          origin_hash?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       contact_submissions: {
         Row: {
           business_name: string
           consent: boolean
           created_at: string
           email: string
+          fingerprint: string | null
           id: string
           language: string
           message: string
           name: string
+          request_id: string | null
           service: string
           trap: string
           whatsapp: string
@@ -34,10 +55,12 @@ export type Database = {
           consent: boolean
           created_at?: string
           email: string
+          fingerprint?: string | null
           id?: string
           language?: string
           message: string
           name: string
+          request_id?: string | null
           service: string
           trap?: string
           whatsapp?: string
@@ -47,10 +70,12 @@ export type Database = {
           consent?: boolean
           created_at?: string
           email?: string
+          fingerprint?: string | null
           id?: string
           language?: string
           message?: string
           name?: string
+          request_id?: string | null
           service?: string
           trap?: string
           whatsapp?: string
@@ -62,7 +87,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      accept_contact: {
+        Args: {
+          p_contact: Json
+          p_fingerprint: string
+          p_origin: string
+          p_request_id: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

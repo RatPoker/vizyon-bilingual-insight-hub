@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as EnRouteImport } from './routes/en'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PtBrRouteImport } from './routes/pt-br'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +35,25 @@ const PtBrRoute = PtBrRouteImport.update({
   path: '/pt-br',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/en': typeof EnRoute
   '/privacy': typeof PrivacyRoute
   '/pt-br': typeof PtBrRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/en': typeof EnRoute
   '/privacy': typeof PrivacyRoute
   '/pt-br': typeof PtBrRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +61,14 @@ export interface FileRoutesById {
   '/en': typeof EnRoute
   '/privacy': typeof PrivacyRoute
   '/pt-br': typeof PtBrRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/en' | '/privacy' | '/pt-br'
+  fullPaths: '/' | '/en' | '/privacy' | '/pt-br' | '/sitemap.xml'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/en' | '/privacy' | '/pt-br'
-  id: '__root__' | '/' | '/en' | '/privacy' | '/pt-br'
+  to: '/' | '/en' | '/privacy' | '/pt-br' | '/sitemap.xml'
+  id: '__root__' | '/' | '/en' | '/privacy' | '/pt-br' | '/sitemap.xml'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +76,7 @@ export interface RootRouteChildren {
   EnRoute: typeof EnRoute
   PrivacyRoute: typeof PrivacyRoute
   PtBrRoute: typeof PtBrRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +109,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PtBrRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +124,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnRoute: EnRoute,
   PrivacyRoute: PrivacyRoute,
   PtBrRoute: PtBrRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

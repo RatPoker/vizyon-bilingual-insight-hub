@@ -1,0 +1,32 @@
+REVOKE ALL ON public.contact_submissions FROM anon, authenticated, PUBLIC;
+GRANT ALL ON public.contact_submissions TO service_role;
+ALTER TABLE public.contact_submissions ADD COLUMN request_id uuid, ADD COLUMN fingerprint text;
+CREATE UNIQUE INDEX contact_submissions_request_id_idx ON public.contact_submissions(request_id);
+CREATE INDEX contact_submissions_fingerprint_idx ON public.contact_submissions(fingerprint,created_at DESC);
+CREATE TABLE public.contact_rate_limits (origin_hash text PRIMARY KEY, window_start timestamptz NOT NULL DEFAULT now(), attempts integer NOT NULL DEFAULT 0);
+REVOKE ALL ON public.contact_rate_limits FROM anon, authenticated, PUBLIC;
+GRANT ALL ON public.contact_rate_limits TO service_role;
+ALTER TABLE public.contact_rate_limits ENABLE ROW LEVEL SECURITY;
+CREATE INDEX contact_rate_limits_window_idx ON public.contact_rate_limits(window_start);
+CREATE FUNCTION public.accept_contact(p_origin text, p_fingerprint text, p_request_id uuid, p_contact jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=public AS $$
+DECLARE v_start timestamptz; v_attempts integer; v_id uuid; v_record jsonb;
+BEGIN
+IF length(p_origin)<>64 OR length(p_fingerprint)<>64 THEN RAISE EXCEPTION 'Invalid intake'; END IF;
+PERFORM pg_advisory_xact_lock(hashtextextended(p_origin,0));
+PERFORM pg_advisory_xact_lock(hashtextextended(p_fingerprint,1));
+SELECT id INTO v_id FROM public.contact_submissions WHERE request_id=p_request_id OR (fingerprint=p_fingerprint AND created_at > now()-interval '15 minutes') ORDER BY created_at DESC LIMIT 1;
+IF v_id IS NOT NULL THEN RETURN jsonb_build_object('ok',true,'duplicate',true); END IF;
+INSERT INTO public.contact_rate_limits(origin_hash) VALUES(p_origin) ON CONFLICT DO NOTHING;
+SELECT window_start,attempts INTO v_start,v_attempts FROM public.contact_rate_limits WHERE origin_hash=p_origin FOR UPDATE;
+IF v_start <= now()-interval '15 minutes' THEN v_start:=now();v_attempts:=0; END IF;
+IF v_attempts>=5 THEN RETURN jsonb_build_object('ok',false,'code','rate_limited','retryAfter',greatest(1,ceil(extract(epoch FROM (v_start+interval '15 minutes'-now()))))); END IF;
+UPDATE public.contact_rate_limits SET window_start=v_start,attempts=v_attempts+1 WHERE origin_hash=p_origin;
+IF coalesce(p_contact->>'trap','')<>'' THEN RETURN jsonb_build_object('ok',false,'code','verification'); END IF;
+IF coalesce(p_contact->>'consent','')<>'true' OR length(coalesce(p_contact->>'name','')) NOT BETWEEN 2 AND 100 OR length(coalesce(p_contact->>'business_name','')) NOT BETWEEN 2 AND 150 OR length(coalesce(p_contact->>'email','')) NOT BETWEEN 3 AND 254 OR length(coalesce(p_contact->>'message','')) NOT BETWEEN 10 AND 5000 OR length(coalesce(p_contact->>'whatsapp',''))>30 OR coalesce(p_contact->>'language','') NOT IN ('pt-BR','en') OR coalesce(p_contact->>'service','') NOT IN ('Digital Presence','Automation','Digital Management','Custom Solutions') THEN RETURN jsonb_build_object('ok',false,'code','invalid'); END IF;
+v_id:=gen_random_uuid();
+INSERT INTO public.contact_submissions(id,request_id,fingerprint,name,business_name,email,whatsapp,service,message,language,consent,trap) VALUES(v_id,p_request_id,p_fingerprint,p_contact->>'name',p_contact->>'business_name',p_contact->>'email',coalesce(p_contact->>'whatsapp',''),p_contact->>'service',p_contact->>'message',p_contact->>'language',true,'');
+DELETE FROM public.contact_rate_limits WHERE origin_hash IN (SELECT origin_hash FROM public.contact_rate_limits WHERE window_start<now()-interval '1 day' LIMIT 100);
+RETURN jsonb_build_object('ok',true,'duplicate',false,'id',v_id);
+END; $$;
+REVOKE ALL ON FUNCTION public.accept_contact(text,text,uuid,jsonb) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.accept_contact(text,text,uuid,jsonb) TO service_role;

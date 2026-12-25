@@ -34,3 +34,5 @@ use the editor.
 - Keep bilingual copy in src/data/copy.ts and business prices/contact details in src/data/business.ts so business updates are centralized.
 - Contact enquiries are validated in src/lib/contact-schema.ts and stored through a public server function with a privileged server-only client; no visitor can read submissions.
 - Diagnostic recommendations are pure client-safe logic in src/lib/diagnostic.ts, tested independently of presentation.
+- Contact intake uses a service-role-only atomic database function for shared rate limits and duplicate detection, plus signed expiring form proofs; this works across stateless server instances without in-memory counters.
+- The sitemap derives public localized paths from explicit staticData route decisions; SITE_URL is the central published origin and noindex/privacy pages stay excluded.
