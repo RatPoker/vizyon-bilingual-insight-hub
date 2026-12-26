@@ -26,7 +26,7 @@ export function diagnosticResult(answers:number[][]):DiagnosticResult {
  const website=valid[2]?.[0];if(website===1||website===2)add(0,2);if(website===0)add(2,1);
  const goal=valid[3]?.[0];if(goal===0||goal===1)add(0,2);if([2,4].includes(goal??-1))add(1,2);if(goal===3){add(1,1);add(3,1);}if(goal===5){add(2,1);add(3,1);}
  const budget=valid[4]?.[0]??5;if(budget===0)add(0,.25);else if(budget>=3&&budget<5)add(3,.25);
- const urgency=valid[5]?.[0]??3;if(urgency===0){if(website===1)add(0,.25);else add(2,.25);}if(urgency===2||urgency===3)add(3,.25);
+ const urgency=valid[5]?.[0]??3;if(urgency===0){if(website===1)add(0,.25);else add(2,.25);}if(valid[5]?.length&&(urgency===2||urgency===3))add(3,.25);
  const max=Math.max(...scores);const winners=scores.map((value,i)=>value===max?i:-1).filter(i=>i>=0);
  return {category:winners[0]??0,scores,tied:winners.length>1,contradictory:(needs.includes(7)&&needs.length>1)||(website===1&&needs.includes(1)),incomplete:valid.some(a=>a.length===0),urgency,budget,needs};
 }
